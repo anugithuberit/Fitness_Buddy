@@ -252,7 +252,7 @@ The Fitness Buddy application is deployed and accessible online.
 
 🌐 **Live Application:**  
 <img width="100" height="100" alt="qr-code (1)" src="https://github.com/user-attachments/assets/202e22de-a847-4405-a6ea-14e69e14fe9c" />
-
+https://fitness-buddy-6iqq.onrender.com/
 ---
 
 ## GitHub Repository
