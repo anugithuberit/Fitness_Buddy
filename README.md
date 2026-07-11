@@ -251,11 +251,7 @@ AGENT_INSTRUCTIONS = {
 The Fitness Buddy application is deployed and accessible online.
 
 🌐 **Live Application:**  
-https://fitness-buddy-6iqq.onrender.com/
-
-Or click the link below:
-
-👉 https://fitness-buddy-6iqq.onrender.com/
+<img width="1155" height="1155" alt="qr-code (1)" src="https://github.com/user-attachments/assets/202e22de-a847-4405-a6ea-14e69e14fe9c" />
 
 ---
 
