@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Habit Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5" data-aos="fade-up">
+    <h2 class="fw-bold">Daily Habit Tracker</h2>
+    <p class="text-muted">Build and maintain healthy habits with streaks and completion tracking.</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Habit List -->
+    <div class="col-lg-8" data-aos="fade-up">
+      <div class="fb-glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h6 class="fw-bold mb-0"><i class="bi bi-list-check me-2 text-success"></i>Your Habits — {{ today }}</h6>
+          <button class="btn btn-sm fb-btn-primary" data-bs-toggle="modal" data-bs-target="#addHabitModal">
+            <i class="bi bi-plus-lg me-1"></i>Add Habit
+          </button>
+        </div>
+
+        <div id="habitGrid" class="row g-3">
+          {% for habit in habits %}
+          {% set done = today in habit.get('completed_dates', []) %}
+          <div class="col-sm-6 col-lg-4" id="habit-{{ habit.id }}">
+            <div class="fb-habit-card {% if done %}completed{% endif %}">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="fb-habit-icon" style="background:{{ habit.color }}22;color:{{ habit.color }};">
+                  <i class="bi bi-{{ habit.icon }}"></i>
+                </div>
+                <button class="btn btn-sm {% if done %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-circle fb-check-btn"
+                        onclick="toggleHabitPage('{{ habit.id }}', this)"
+                        style="width:32px;height:32px;padding:0;">
+                  <i class="bi bi-{{ 'check-lg' if done else 'circle' }}"></i>
+                </button>
+              </div>
+              <div class="fw-semibold small mb-1">{{ habit.name }}</div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="badge" style="background:{{ habit.color }}22;color:{{ habit.color }};font-size:.7rem;">
+                  {{ habit.category | title }}
+                </span>
+                <span class="text-muted small">{{ habit.target_per_week }}x/week</span>
+              </div>
+              <!-- Mini streak bar -->
+              <div class="mt-2">
+                <div class="d-flex gap-1">
+                  {% for d in range(7) %}
+                  <div class="fb-dot {% if d < (habit.completed_dates | length % 7) %}filled{% endif %}"
+                       style="{% if d < (habit.completed_dates | length % 7) %}background:{{ habit.color }};{% endif %}"></div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="d-flex justify-content-between mt-2">
+                <small class="text-muted">{{ habit.completed_dates | length }} total</small>
+                <button class="btn btn-xs text-danger p-0 border-0" onclick="deleteHabit('{{ habit.id }}')" style="font-size:.75rem;">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-check2-circle" style="font-size:3rem;opacity:.3;"></i>
+            <p class="mt-3">No habits yet. Add your first habit to start tracking!</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Sidebar -->
+    <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+      <!-- Today's Completion -->
+      <div class="fb-glass-card p-4 mb-4">
+        <h6 class="fw-bold mb-3">Today's Completion</h6>
+        {% set ns = namespace(done=0) %}
+        {% for h in habits %}{% if today in h.get('completed_dates', []) %}{% set ns.done = ns.done + 1 %}{% endif %}{% endfor %}
+        {% set pct = ((ns.done / habits|length * 100)|int) if habits else 0 %}
+        <div class="text-center mb-3">
+          <div class="fw-bold" style="font-size:3rem;color:var(--fb-primary);">{{ pct }}%</div>
+          <div class="text-muted small">{{ ns.done }} of {{ habits|length }} habits done</div>
+        </div>
+        <div class="progress mb-2" style="height:10px;">
+          <div class="progress-bar bg-success" style="width:{{ pct }}%;border-radius:5px;"></div>
+        </div>
+        {% if pct == 100 %}
+        <div class="alert alert-success py-2 text-center small mt-2">🎉 All habits done! Amazing work!</div>
+        {% elif pct >= 60 %}
+        <div class="alert alert-info py-2 text-center small mt-2">Great progress! Keep going!</div>
+        {% endif %}
+      </div>
+
+      <!-- Habit Categories -->
+      <div class="fb-glass-card p-4">
+        <h6 class="fw-bold mb-3">Habit Categories</h6>
+        {% set cat_names = habits | map(attribute='category') | list | unique | list %}
+        {% for cat in cat_names %}
+        {% set ns2 = namespace(count=0) %}
+        {% for h in habits %}{% if h.category == cat %}{% set ns2.count = ns2.count + 1 %}{% endif %}{% endfor %}
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small text-muted text-capitalize">{{ cat }}</span>
+          <span class="badge bg-secondary">{{ ns2.count }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Habit Modal -->
+<div class="modal fade" id="addHabitModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i>Add New Habit</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="addHabitForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Habit Name</label>
+            <input type="text" class="form-control fb-input" name="name" placeholder="e.g. Morning Jog" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category</label>
+            <select class="form-select fb-input" name="category">
+              <option value="fitness">Fitness</option>
+              <option value="nutrition">Nutrition</option>
+              <option value="sleep">Sleep</option>
+              <option value="wellness">Wellness</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Target (days/week)</label>
+            <input type="number" class="form-control fb-input" name="target_per_week" value="7" min="1" max="7">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Icon (Bootstrap Icon name)</label>
+            <input type="text" class="form-control fb-input" name="icon" value="check-circle" placeholder="e.g. activity, heart, cup-hot">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Color</label>
+            <input type="color" class="form-control fb-input" name="color" value="#3b82d4" style="height:42px;">
+          </div>
+          <div id="addHabitError" class="alert alert-danger d-none"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn fb-btn-primary" id="saveHabitBtn">
+          <i class="bi bi-plus-lg me-1"></i>Add Habit
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const today = "{{ today }}";
+
+async function toggleHabitPage(id, btn) {
+  const res  = await fetch(`/api/habits/${id}/toggle`, { method:"POST" });
+  const data = await res.json();
+  if (data.status === "success") location.reload();
+}
+
+async function deleteHabit(id) {
+  if (!confirm("Delete this habit?")) return;
+  await fetch(`/api/habits/${id}`, { method: "DELETE" });
+  document.getElementById("habit-" + id)?.remove();
+}
+
+document.getElementById("saveHabitBtn")?.addEventListener("click", async () => {
+  const form = document.getElementById("addHabitForm");
+  const err  = document.getElementById("addHabitError");
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  err.classList.add("d-none");
+  const res  = await fetch("/api/habits", {
+    method: "POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data)
+  });
+  const json = await res.json();
+
+  if (json.status === "success") {
+    bootstrap.Modal.getInstance(document.getElementById("addHabitModal")).hide();
+    location.reload();
+  } else {
+    err.textContent = json.message;
+    err.classList.remove("d-none");
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<section class="fb-hero">
+  <div class="container py-5">
+    <div class="row align-items-center min-vh-75 py-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="badge fb-badge-ai mb-3">
+          <i class="bi bi-stars me-1"></i>Powered by IBM Granite AI
+        </span>
+        <h1 class="fb-hero-title mb-4">
+          Your AI-Powered<br>
+          <span class="fb-gradient-text">Fitness Buddy</span>
+        </h1>
+        <p class="fb-hero-subtitle mb-4">
+          Personalised workouts, authentic Indian meal plans, health calculators,
+          habit tracking and motivational coaching — all powered by IBM Granite on watsonx.ai.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('pages.dashboard') }}" class="btn fb-btn-primary btn-lg px-4 py-3">
+            <i class="bi bi-grid me-2"></i>Open Dashboard
+          </a>
+          <a href="{{ url_for('pages.chat') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+            <i class="bi bi-robot me-2"></i>Chat with AI Coach
+          </a>
+        </div>
+        <div class="d-flex gap-4 mt-4 fb-hero-stats">
+          <div>
+            <div class="fw-bold fs-4">10+</div>
+            <div class="text-muted small">AI Features</div>
+          </div>
+          <div class="vr"></div>
+          <div>
+            <div class="fw-bold fs-4">100%</div>
+            <div class="text-muted small">Personalised</div>
+          </div>
+          <div class="vr"></div>
+          <div>
+            <div class="fw-bold fs-4">IBM</div>
+            <div class="text-muted small">Granite Model</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center" data-aos="fade-left" data-aos-delay="200">
+        <div class="fb-hero-graphic">
+          <div class="fb-orbit-ring">
+            <div class="fb-orbit-icon" style="--angle:0deg;"><i class="bi bi-heart-pulse-fill"></i></div>
+            <div class="fb-orbit-icon" style="--angle:60deg;"><i class="bi bi-lightning-fill"></i></div>
+            <div class="fb-orbit-icon" style="--angle:120deg;"><i class="bi bi-cup-hot-fill"></i></div>
+            <div class="fb-orbit-icon" style="--angle:180deg;"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="fb-orbit-icon" style="--angle:240deg;"><i class="bi bi-person-arms-up"></i></div>
+            <div class="fb-orbit-icon" style="--angle:300deg;"><i class="bi bi-moon-stars-fill"></i></div>
+          </div>
+          <div class="fb-center-icon">
+            <i class="bi bi-robot"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Quick Setup Card ──────────────────────────────────────────────── -->
+{% if not profile or not profile.name %}
+<section class="py-5 bg-body-secondary">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8" data-aos="fade-up">
+        <div class="fb-glass-card p-5 text-center">
+          <i class="bi bi-person-plus-fill fb-icon-xl text-primary mb-3"></i>
+          <h3 class="fw-bold mb-2">Get Started in 60 Seconds</h3>
+          <p class="text-muted mb-4">Create your fitness profile and let Fitness Buddy build your personalised plan.</p>
+          <button class="btn fb-btn-primary btn-lg px-5" data-bs-toggle="modal" data-bs-target="#profileModal">
+            <i class="bi bi-rocket-takeoff me-2"></i>Create My Profile
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Feature Grid ───────────────────────────────────────────────────── -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <h2 class="fw-bold">Everything You Need to Reach Your Goals</h2>
+      <p class="text-muted">Powered by IBM Granite AI — personalised, evidence-based, and always motivating.</p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ("robot",         "AI Fitness Coach",       "Chat with your personal AI coach for customised advice, workout tips, and motivation.",          "pages.chat",        "primary"),
+        ("lightning-fill","Workout Planner",         "AI-generated workout plans tailored to your goals, level, and available equipment.",             "pages.workout",     "warning"),
+        ("cup-hot-fill",  "Indian Meal Planner",     "Personalised daily meal plans with authentic Indian vegetarian and non-vegetarian recipes.",     "pages.meal",        "success"),
+        ("calculator",    "Health Calculators",      "BMI, BMR, TDEE, water intake, body fat estimation and macro calculator in one place.",           "pages.calculators", "info"),
+        ("graph-up-arrow","Progress Tracker",        "Log your daily metrics — weight, steps, sleep, calories — and visualise your journey.",         "pages.progress",    "danger"),
+        ("check2-circle", "Habit Tracker",           "Build and maintain healthy habits with daily check-ins, streaks, and completion rates.",         "pages.habits",      "secondary"),
+        ("people-fill",   "Family Profiles",         "Manage up to 6 family members, each with their own personalised health metrics and goals.",      "pages.family",      "primary"),
+        ("bar-chart-fill","Weekly Reports",          "Get AI-generated weekly progress summaries with actionable recommendations.",                    "pages.dashboard",   "warning"),
+      ] %}
+      {% for icon, title, desc, route, color in features %}
+      <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 80 }}">
+        <a href="{{ url_for(route) }}" class="text-decoration-none">
+          <div class="fb-feature-card h-100">
+            <div class="fb-feature-icon bg-{{ color }} bg-opacity-10 text-{{ color }}">
+              <i class="bi bi-{{ icon }}"></i>
+            </div>
+            <h6 class="fw-bold mt-3 mb-2">{{ title }}</h6>
+            <p class="text-muted small mb-0">{{ desc }}</p>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── IBM Granite Section ────────────────────────────────────────────── -->
+<section class="py-5 fb-ibm-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="badge bg-primary mb-3">IBM Technology</span>
+        <h2 class="fw-bold mb-3">Built on IBM Granite & watsonx.ai</h2>
+        <p class="text-muted mb-4">
+          Fitness Buddy leverages IBM's enterprise-grade Granite foundation models through watsonx.ai
+          to deliver safe, accurate, and personalised fitness guidance.
+        </p>
+        <div class="row g-3">
+          {% for item in [
+            ("shield-check-fill","Safe & Reliable","Evidence-based advice with built-in safety guardrails."),
+            ("lightning-fill","Fast Responses","Low-latency AI responses for real-time coaching."),
+            ("lock-fill","Privacy-First","Your data stays in your session — never shared."),
+            ("globe","Indian Context","Deep understanding of Indian dietary culture and lifestyle."),
+          ] %}
+          <div class="col-6">
+            <div class="d-flex gap-3 align-items-start">
+              <i class="bi bi-{{ item[0] }} text-primary fs-5 mt-1"></i>
+              <div>
+                <div class="fw-semibold small">{{ item[1] }}</div>
+                <div class="text-muted" style="font-size:.8rem;">{{ item[2] }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="fb-glass-card p-4">
+          <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+            <div class="fb-chat-avatar ai">
+              <i class="bi bi-robot"></i>
+            </div>
+            <div>
+              <div class="fw-bold small">Fitness Buddy AI</div>
+              <div class="text-muted" style="font-size:.75rem;">Powered by IBM Granite</div>
+            </div>
+            <span class="badge bg-success ms-auto">Online</span>
+          </div>
+          <div class="fb-demo-message user mb-3">
+            <div class="fb-bubble user">
+              Give me a 5-day workout plan for weight loss at home.
+            </div>
+          </div>
+          <div class="fb-demo-message ai">
+            <div class="fb-bubble ai">
+              🏋️ <strong>5-Day Home Weight Loss Plan</strong><br><br>
+              <strong>Mon — HIIT Cardio:</strong> 30 min jump rope, burpees, mountain climbers<br>
+              <strong>Tue — Upper Body:</strong> Push-ups, dumbbell rows, shoulder press<br>
+              <strong>Wed — Active Recovery:</strong> 20 min yoga + stretching<br>
+              <strong>Thu — Lower Body:</strong> Squats, lunges, glute bridges<br>
+              <strong>Fri — Full Body HIIT:</strong> Circuit training 4×10 each<br><br>
+              💡 Stay consistent, eat in a 500 kcal deficit, and drink 3L water daily!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────────── -->
+<section class="py-5 text-center">
+  <div class="container" data-aos="fade-up">
+    <h2 class="fw-bold mb-3">Ready to Transform Your Fitness Journey?</h2>
+    <p class="text-muted mb-4">Join thousands of users who trust Fitness Buddy for their daily health goals.</p>
+    <a href="{{ url_for('pages.chat') }}" class="btn fb-btn-primary btn-lg px-5 py-3">
+      <i class="bi bi-rocket-takeoff me-2"></i>Start for Free
+    </a>
+  </div>
+</section>
+
+<!-- ── Profile Setup Modal ────────────────────────────────────────────── -->
+{% include "partials/profile_modal.html" %}
+
+{% endblock %}

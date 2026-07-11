@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}AI Fitness Coach{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0 fb-chat-page">
+  <div class="row g-0" style="height:calc(100vh - 80px);">
+
+    <!-- Sidebar -->
+    <div class="col-lg-3 fb-chat-sidebar d-none d-lg-flex flex-column p-4">
+      <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+        <div class="fb-chat-avatar ai">
+          <i class="bi bi-robot"></i>
+        </div>
+        <div>
+          <div class="fw-bold">Fitness Buddy AI</div>
+          <div class="text-muted small">Powered by IBM Granite</div>
+        </div>
+        <span class="badge bg-success ms-auto">Online</span>
+      </div>
+
+      <h6 class="text-muted small fw-bold mb-3">QUICK PROMPTS</h6>
+      <div class="d-flex flex-column gap-2" id="quickPrompts">
+        {% set prompts = [
+          "Create a 5-day home workout plan for weight loss.",
+          "Suggest a high-protein Indian vegetarian meal plan.",
+          "What is the best exercise for belly fat?",
+          "Give me a beginner yoga routine.",
+          "How much water should I drink daily?",
+          "Create a muscle-building diet plan.",
+          "Suggest recovery exercises after leg day.",
+          "What are the best Indian foods for weight loss?",
+        ] %}
+        {% for p in prompts %}
+        <button class="btn btn-sm btn-outline-secondary text-start fb-quick-prompt" data-prompt="{{ p }}">
+          <i class="bi bi-chat-text me-2"></i>{{ p[:45] }}{% if p|length > 45 %}…{% endif %}
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="mt-auto pt-3 border-top">
+        <button class="btn btn-sm btn-outline-danger w-100" id="clearChatBtn">
+          <i class="bi bi-trash me-2"></i>Clear Chat
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="col-lg-9 d-flex flex-column">
+      <!-- Chat Header -->
+      <div class="fb-chat-header px-4 py-3 border-bottom d-flex align-items-center gap-3">
+        <div class="fb-chat-avatar ai sm">
+          <i class="bi bi-robot"></i>
+        </div>
+        <div>
+          <div class="fw-bold">Fitness Buddy AI Coach</div>
+          <div class="text-success small"><i class="bi bi-circle-fill me-1" style="font-size:.5rem;"></i>Active</div>
+        </div>
+        {% if profile and profile.name %}
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <span class="badge bg-primary bg-opacity-10 text-primary small">
+            <i class="bi bi-person me-1"></i>{{ profile.name }}
+          </span>
+          <span class="badge bg-success bg-opacity-10 text-success small">
+            {{ profile.fitness_goal | replace('_',' ') | title }}
+          </span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Messages -->
+      <div class="fb-chat-messages flex-grow-1 p-4" id="chatMessages">
+        <!-- Welcome message -->
+        <div class="fb-message ai" id="welcomeMsg">
+          <div class="fb-chat-avatar ai sm">
+            <i class="bi bi-robot"></i>
+          </div>
+          <div class="fb-bubble ai">
+            <strong>Welcome to Fitness Buddy! 💪</strong><br><br>
+            I'm your AI-powered fitness coach, powered by <strong>IBM Granite</strong>. I can help you with:<br><br>
+            🏋️ <strong>Workout Plans</strong> — Home, gym, yoga, cardio<br>
+            🥗 <strong>Indian Meal Plans</strong> — Vegetarian & non-vegetarian<br>
+            📊 <strong>Health Analysis</strong> — BMI, BMR, TDEE, macros<br>
+            💧 <strong>Nutrition Advice</strong> — Hydration, protein, vitamins<br>
+            🏃 <strong>Exercise Tips</strong> — Form, recovery, progression<br><br>
+            {% if profile and profile.name %}
+            Hello <strong>{{ profile.name }}</strong>! Your goal is <strong>{{ profile.fitness_goal | replace('_',' ') }}</strong>. How can I help you today?
+            {% else %}
+            How can I help you on your fitness journey today? 😊
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Existing history -->
+        {% for msg in chat_history %}
+        <div class="fb-message {{ msg.role }}">
+          {% if msg.role == 'ai' or msg.role == 'assistant' %}
+          <div class="fb-chat-avatar ai sm"><i class="bi bi-robot"></i></div>
+          {% endif %}
+          <div class="fb-bubble {{ msg.role }}">{{ msg.content | replace('\n','<br>') | safe }}</div>
+          {% if msg.role == 'user' %}
+          <div class="fb-chat-avatar user sm"><i class="bi bi-person-fill"></i></div>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        <!-- Typing indicator (hidden) -->
+        <div class="fb-message ai d-none" id="typingIndicator">
+          <div class="fb-chat-avatar ai sm"><i class="bi bi-robot"></i></div>
+          <div class="fb-bubble ai">
+            <div class="fb-typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Bar -->
+      <div class="fb-chat-input-bar p-3 border-top">
+        <form id="chatForm" class="d-flex gap-2">
+          <div class="flex-grow-1 position-relative">
+            <textarea class="form-control fb-chat-input" id="chatInput" name="message"
+                      placeholder="Ask your AI fitness coach anything…" rows="1"
+                      maxlength="2000" required></textarea>
+          </div>
+          <button type="submit" class="btn fb-btn-primary px-4 align-self-end" id="sendBtn">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </form>
+        <div class="d-flex gap-2 mt-2 flex-wrap d-lg-none">
+          {% for p in prompts[:4] %}
+          <button class="btn btn-xs btn-outline-secondary fb-quick-prompt" data-prompt="{{ p }}" style="font-size:.75rem;padding:.2rem .6rem;">
+            {{ p[:30] }}…
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const msgContainer = document.getElementById("chatMessages");
+const chatInput    = document.getElementById("chatInput");
+const sendBtn      = document.getElementById("sendBtn");
+const typing       = document.getElementById("typingIndicator");
+
+function scrollBottom() {
+  msgContainer.scrollTop = msgContainer.scrollHeight;
+}
+scrollBottom();
+
+// Auto-resize textarea
+chatInput.addEventListener("input", () => {
+  chatInput.style.height = "auto";
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 150) + "px";
+});
+
+// Enter = send, Shift+Enter = newline
+chatInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById("chatForm").requestSubmit();
+  }
+});
+
+function appendMessage(role, content) {
+  const div = document.createElement("div");
+  div.className = `fb-message ${role} animate__animated animate__fadeInUp`;
+  const html = content.replace(/\n/g, "<br>");
+
+  if (role === "assistant" || role === "ai") {
+    div.innerHTML = `
+      <div class="fb-chat-avatar ai sm"><i class="bi bi-robot"></i></div>
+      <div class="fb-bubble ai">${html}</div>`;
+  } else {
+    div.innerHTML = `
+      <div class="fb-bubble user">${html}</div>
+      <div class="fb-chat-avatar user sm"><i class="bi bi-person-fill"></i></div>`;
+  }
+  typing.before(div);
+  scrollBottom();
+}
+
+document.getElementById("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = chatInput.value.trim();
+  if (!msg) return;
+
+  chatInput.value = "";
+  chatInput.style.height = "auto";
+  sendBtn.disabled = true;
+  appendMessage("user", msg);
+  typing.classList.remove("d-none");
+  scrollBottom();
+
+  try {
+    const res  = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ message: msg }),
+    });
+    const data = await res.json();
+    typing.classList.add("d-none");
+    appendMessage("assistant", data.response || "Sorry, I could not generate a response.");
+  } catch (err) {
+    typing.classList.add("d-none");
+    appendMessage("assistant", "⚠️ Network error. Please check your connection and try again.");
+  } finally {
+    sendBtn.disabled = false;
+    scrollBottom();
+  }
+});
+
+// Quick prompts
+document.querySelectorAll(".fb-quick-prompt").forEach(btn => {
+  btn.addEventListener("click", () => {
+    chatInput.value = btn.dataset.prompt;
+    chatInput.dispatchEvent(new Event("input"));
+    chatInput.focus();
+  });
+});
+
+// Clear chat
+document.getElementById("clearChatBtn")?.addEventListener("click", async () => {
+  if (!confirm("Clear all chat history?")) return;
+  await fetch("/api/chat/clear", { method: "POST" });
+  const msgs = msgContainer.querySelectorAll(".fb-message:not(#welcomeMsg):not(#typingIndicator)");
+  msgs.forEach(m => m.remove());
+});
+</script>
+{% endblock %}

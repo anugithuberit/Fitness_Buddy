@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+{% block title %}Health Calculators{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5" data-aos="fade-up">
+    <span class="badge fb-badge-ai mb-2"><i class="bi bi-stars me-1"></i>Precision Calculators</span>
+    <h2 class="fw-bold">Health & Fitness Calculators</h2>
+    <p class="text-muted">BMI, BMR, TDEE, Water Intake, Body Fat, and more — all in one place.</p>
+  </div>
+
+  <!-- Tab Navigation -->
+  <ul class="nav nav-pills justify-content-center mb-5 flex-wrap gap-2" id="calcTabs" data-aos="fade-up">
+    {% for tab_id, label, icon in [
+      ("bmi","BMI","person-bounding-box"),
+      ("bmr","BMR","fire-fill"),
+      ("tdee","TDEE","lightning-fill"),
+      ("water","Water Intake","droplet-fill"),
+    ] %}
+    <li class="nav-item">
+      <button class="nav-link {% if loop.first %}active{% endif %} px-4" data-bs-toggle="pill" data-bs-target="#tab-{{ tab_id }}">
+        <i class="bi bi-{{ icon }} me-2"></i>{{ label }}
+      </button>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ── BMI ──────────────────────────────────────────────────────── -->
+    <div class="tab-pane fade show active" id="tab-bmi">
+      <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-person-bounding-box me-2 text-primary"></i>BMI Calculator</h6>
+            <form id="bmiForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Weight (kg)</label>
+                <input type="number" class="form-control fb-input" name="weight_kg" value="{{ profile.weight_kg or '' }}" placeholder="70" step="0.1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Height (cm)</label>
+                <input type="number" class="form-control fb-input" name="height_cm" value="{{ profile.height_cm or '' }}" placeholder="170" step="0.1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Age</label>
+                <input type="number" class="form-control fb-input" name="age" value="{{ profile.age or '' }}" placeholder="25" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Gender</label>
+                <select class="form-select fb-input" name="gender">
+                  <option value="male" {% if profile.gender=='male' %}selected{% endif %}>Male</option>
+                  <option value="female" {% if profile.gender=='female' %}selected{% endif %}>Female</option>
+                </select>
+              </div>
+              <button type="submit" class="btn fb-btn-primary w-100">
+                <i class="bi bi-calculator me-2"></i>Calculate BMI
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4 h-100">
+            <h6 class="fw-bold mb-4"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Results</h6>
+            <div id="bmiResult">
+              {% if calc_results.bmi %}
+              {% set b = calc_results.bmi %}
+              <div class="text-center mb-4">
+                <div class="fb-bmi-gauge">
+                  <div class="fb-bmi-value text-{{ b.color }}">{{ b.bmi }}</div>
+                  <div class="badge bg-{{ b.color }} mt-2">{{ b.category }}</div>
+                </div>
+              </div>
+              <p class="text-muted small">{{ b.description }}</p>
+              <div class="row g-2 mt-2">
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Body Fat %</span><span class="fw-bold">{{ b.body_fat_pct }}%</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Category</span><span class="fw-bold">{{ b.category }}</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Ideal Weight</span><span class="fw-bold">{{ b.min_kg }}–{{ b.max_kg }} kg</span></div></div>
+              </div>
+              {% else %}
+              <div class="text-center text-muted py-5">
+                <i class="bi bi-calculator" style="font-size:3rem;opacity:.3;"></i>
+                <p class="mt-3">Enter your details to calculate BMI.</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BMR ──────────────────────────────────────────────────────── -->
+    <div class="tab-pane fade" id="tab-bmr">
+      <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-fire me-2 text-warning"></i>BMR Calculator</h6>
+            <p class="text-muted small mb-4">Basal Metabolic Rate — calories your body burns at rest (Mifflin-St Jeor).</p>
+            <form id="bmrForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Weight (kg)</label>
+                <input type="number" class="form-control fb-input" name="weight_kg" value="{{ profile.weight_kg or '' }}" placeholder="70" step="0.1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Height (cm)</label>
+                <input type="number" class="form-control fb-input" name="height_cm" value="{{ profile.height_cm or '' }}" placeholder="170" step="0.1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Age</label>
+                <input type="number" class="form-control fb-input" name="age" value="{{ profile.age or '' }}" placeholder="25" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Gender</label>
+                <select class="form-select fb-input" name="gender">
+                  <option value="male" {% if profile.gender=='male' %}selected{% endif %}>Male</option>
+                  <option value="female" {% if profile.gender=='female' %}selected{% endif %}>Female</option>
+                </select>
+              </div>
+              <button type="submit" class="btn fb-btn-primary w-100">
+                <i class="bi bi-fire me-2"></i>Calculate BMR
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4 h-100">
+            <h6 class="fw-bold mb-4">Results</h6>
+            <div id="bmrResult">
+              {% if calc_results.bmr %}
+              {% set b = calc_results.bmr %}
+              <div class="text-center mb-4">
+                <div class="fw-bold" style="font-size:3rem;color:var(--fb-primary);">{{ b.bmr }}</div>
+                <div class="text-muted">kcal / day (at rest)</div>
+              </div>
+              <p class="text-muted small">This is the minimum calories your body needs to function while at rest.</p>
+              {% else %}
+              <div class="text-center text-muted py-5">
+                <i class="bi bi-fire" style="font-size:3rem;opacity:.3;"></i>
+                <p class="mt-3">Enter your details to calculate BMR.</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TDEE ─────────────────────────────────────────────────────── -->
+    <div class="tab-pane fade" id="tab-tdee">
+      <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-lightning-fill me-2 text-success"></i>TDEE Calculator</h6>
+            <p class="text-muted small mb-4">Total Daily Energy Expenditure — calories you need per day based on activity.</p>
+            <form id="tdeeForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Weight (kg)</label>
+                <input type="number" class="form-control fb-input" name="weight_kg" value="{{ profile.weight_kg or '' }}" placeholder="70" step="0.1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Height (cm)</label>
+                <input type="number" class="form-control fb-input" name="height_cm" value="{{ profile.height_cm or '' }}" placeholder="170" step="0.1" required>
+              </div>
+              <div class="row">
+                <div class="col-6 mb-3">
+                  <label class="form-label fw-semibold small">Age</label>
+                  <input type="number" class="form-control fb-input" name="age" value="{{ profile.age or '' }}" placeholder="25" required>
+                </div>
+                <div class="col-6 mb-3">
+                  <label class="form-label fw-semibold small">Gender</label>
+                  <select class="form-select fb-input" name="gender">
+                    <option value="male" {% if profile.gender=='male' %}selected{% endif %}>Male</option>
+                    <option value="female" {% if profile.gender=='female' %}selected{% endif %}>Female</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Activity Level</label>
+                <select class="form-select fb-input" name="activity_level">
+                  <option value="sedentary">Sedentary (little/no exercise)</option>
+                  <option value="light">Lightly Active (1–3 days/week)</option>
+                  <option value="moderate" selected>Moderately Active (3–5 days/week)</option>
+                  <option value="active">Very Active (6–7 days/week)</option>
+                  <option value="very_active">Extra Active (hard exercise + physical job)</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Fitness Goal</label>
+                <select class="form-select fb-input" name="goal">
+                  <option value="weight_loss">Weight Loss</option>
+                  <option value="muscle_building">Muscle Building</option>
+                  <option value="weight_gain">Weight Gain</option>
+                  <option value="maintenance" selected>Maintenance</option>
+                </select>
+              </div>
+              <button type="submit" class="btn fb-btn-primary w-100">
+                <i class="bi bi-lightning-fill me-2"></i>Calculate TDEE
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4 h-100">
+            <h6 class="fw-bold mb-4">Results</h6>
+            <div id="tdeeResult">
+              {% if calc_results.tdee %}
+              {% set t = calc_results.tdee %}
+              <div class="text-center mb-4">
+                <div class="fw-bold" style="font-size:3rem;color:var(--fb-primary);">{{ t.tdee }}</div>
+                <div class="text-muted">kcal / day (maintenance)</div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Weight Loss</span><span class="fw-bold text-warning">{{ t.weight_loss }} kcal</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Muscle Gain</span><span class="fw-bold text-success">{{ t.muscle_gain }} kcal</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Protein</span><span class="fw-bold">{{ t.macros.protein_g }}g</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Carbs</span><span class="fw-bold">{{ t.macros.carbs_g }}g</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Fat</span><span class="fw-bold">{{ t.macros.fat_g }}g</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">BMR</span><span class="fw-bold">{{ t.bmr }} kcal</span></div></div>
+              </div>
+              {% else %}
+              <div class="text-center text-muted py-5">
+                <i class="bi bi-lightning" style="font-size:3rem;opacity:.3;"></i>
+                <p class="mt-3">Enter your details to calculate TDEE and macros.</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Water ────────────────────────────────────────────────────── -->
+    <div class="tab-pane fade" id="tab-water">
+      <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-droplet-fill me-2 text-info"></i>Water Intake Calculator</h6>
+            <form id="waterForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Weight (kg)</label>
+                <input type="number" class="form-control fb-input" name="weight_kg" value="{{ profile.weight_kg or '' }}" placeholder="70" step="0.1" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Activity Level</label>
+                <select class="form-select fb-input" name="activity_level">
+                  <option value="sedentary">Sedentary</option>
+                  <option value="light">Lightly Active</option>
+                  <option value="moderate" selected>Moderately Active</option>
+                  <option value="active">Very Active</option>
+                  <option value="very_active">Extra Active</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Climate</label>
+                <select class="form-select fb-input" name="climate">
+                  <option value="cold">Cold / Air-Conditioned</option>
+                  <option value="temperate" selected>Temperate</option>
+                  <option value="hot">Hot / Humid</option>
+                  <option value="very_hot">Very Hot (tropical)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn fb-btn-primary w-100">
+                <i class="bi bi-droplet-fill me-2"></i>Calculate Water Intake
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="fb-glass-card p-4 h-100">
+            <h6 class="fw-bold mb-4">Results</h6>
+            <div id="waterResult">
+              {% if calc_results.water %}
+              {% set w = calc_results.water %}
+              <div class="text-center mb-4">
+                <div class="fw-bold" style="font-size:3rem;color:#06b6d4;">{{ w.litres }}</div>
+                <div class="text-muted">litres per day</div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Total mL</span><span class="fw-bold">{{ w.ml }} mL</span></div></div>
+                <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Glasses (250 mL)</span><span class="fw-bold">{{ w.glasses }} glasses</span></div></div>
+              </div>
+              {% else %}
+              <div class="text-center text-muted py-5">
+                <i class="bi bi-droplet" style="font-size:3rem;opacity:.3;"></i>
+                <p class="mt-3">Enter your details to calculate water intake.</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function postCalc(endpoint, formId, resultId, renderFn) {
+  const form = document.getElementById(formId);
+  form?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    const btn  = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Calculating…';
+    try {
+      const res  = await fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(data) });
+      const json = await res.json();
+      if (json.status === "success") renderFn(json);
+      else document.getElementById(resultId).innerHTML = `<div class="alert alert-danger">${json.message}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = btn.dataset.label || "Calculate";
+    }
+  });
+}
+
+postCalc("/api/bmi", "bmiForm", "bmiResult", (j) => {
+  document.getElementById("bmiResult").innerHTML = `
+    <div class="text-center mb-4">
+      <div class="fw-bold text-${j.color}" style="font-size:4rem;">${j.bmi}</div>
+      <span class="badge bg-${j.color} fs-6">${j.category}</span>
+    </div>
+    <p class="text-muted small">${j.description}</p>
+    <div class="row g-2 mt-2">
+      <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Body Fat %</span><span class="fw-bold">${j.body_fat_pct}%</span></div></div>
+      <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Body Fat Cat.</span><span class="fw-bold">${j.category}</span></div></div>
+      <div class="col-12"><div class="fb-nutrition-pill"><span class="text-muted small">Ideal Weight Range</span><span class="fw-bold">${j.min_kg} – ${j.max_kg} kg</span></div></div>
+    </div>`;
+});
+
+postCalc("/api/bmr", "bmrForm", "bmrResult", (j) => {
+  document.getElementById("bmrResult").innerHTML = `
+    <div class="text-center mb-4">
+      <div class="fw-bold" style="font-size:4rem;color:var(--fb-primary);">${j.bmr}</div>
+      <div class="text-muted">kcal / day (at rest)</div>
+    </div>
+    <p class="text-muted small">This is the minimum number of calories your body burns just to stay alive at rest.</p>`;
+});
+
+postCalc("/api/tdee", "tdeeForm", "tdeeResult", (j) => {
+  document.getElementById("tdeeResult").innerHTML = `
+    <div class="text-center mb-4">
+      <div class="fw-bold" style="font-size:4rem;color:var(--fb-primary);">${j.tdee}</div>
+      <div class="text-muted">kcal / day (TDEE)</div>
+    </div>
+    <div class="row g-2">
+      <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Weight Loss</span><span class="fw-bold text-warning">${j.weight_loss} kcal</span></div></div>
+      <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Muscle Gain</span><span class="fw-bold text-success">${j.muscle_gain} kcal</span></div></div>
+      <div class="col-4"><div class="fb-nutrition-pill"><span class="text-muted small">Protein</span><span class="fw-bold">${j.macros.protein_g}g</span></div></div>
+      <div class="col-4"><div class="fb-nutrition-pill"><span class="text-muted small">Carbs</span><span class="fw-bold">${j.macros.carbs_g}g</span></div></div>
+      <div class="col-4"><div class="fb-nutrition-pill"><span class="text-muted small">Fat</span><span class="fw-bold">${j.macros.fat_g}g</span></div></div>
+    </div>`;
+});
+
+postCalc("/api/water", "waterForm", "waterResult", (j) => {
+  document.getElementById("waterResult").innerHTML = `
+    <div class="text-center mb-4">
+      <div class="fw-bold" style="font-size:4rem;color:#06b6d4;">${j.litres}</div>
+      <div class="text-muted">litres per day</div>
+    </div>
+    <div class="row g-2">
+      <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Total mL</span><span class="fw-bold">${j.ml} mL</span></div></div>
+      <div class="col-6"><div class="fb-nutrition-pill"><span class="text-muted small">Glasses (250mL)</span><span class="fw-bold">${j.glasses} glasses</span></div></div>
+    </div>`;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Fitness Buddy{% endblock %} | AI-Powered Fitness Coach</title>
+  <meta name="description" content="Fitness Buddy — Your AI-powered personal fitness and nutrition coach powered by IBM Granite.">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Animate.css -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+  <!-- AOS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="fb-body">
+
+<!-- ── Navbar ─────────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg fb-navbar sticky-top shadow-sm">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('pages.home') }}">
+      <span class="fb-logo-icon"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="fw-bold">Fitness Buddy</span>
+      <span class="badge bg-primary ms-1" style="font-size:.6rem;">AI</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav mx-auto gap-1">
+        {% for item in nav_items %}
+        <li class="nav-item">
+          <a class="nav-link fb-nav-link {% if request.endpoint == item.url %}active{% endif %}"
+             href="{{ url_for(item.url) }}">
+            <i class="bi bi-{{ item.icon }} me-1"></i>{{ item.label }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        {% if profile and profile.name %}
+        <span class="fb-profile-badge">
+          <i class="bi bi-person-circle me-1"></i>{{ profile.name }}
+        </span>
+        {% endif %}
+        <!-- Dark Mode Toggle -->
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="darkModeToggle" title="Toggle dark mode">
+          <i class="bi bi-moon-stars-fill" id="darkIcon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ─────────────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="container mt-3">
+  {% for category, message in messages %}
+  <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ── Main Content ───────────────────────────────────────────────────── -->
+<main class="fb-main">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────── -->
+<footer class="fb-footer mt-auto">
+  <div class="container py-4">
+    <div class="row align-items-center">
+      <div class="col-md-4 mb-3 mb-md-0">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fb-logo-icon small"><i class="bi bi-heart-pulse-fill"></i></span>
+          <span class="fw-bold">Fitness Buddy</span>
+          <span class="badge bg-primary" style="font-size:.6rem;">AI</span>
+        </div>
+        <p class="text-muted small mt-1 mb-0">Your AI-powered personal fitness coach.</p>
+      </div>
+      <div class="col-md-4 text-center mb-3 mb-md-0">
+        <div class="d-flex justify-content-center gap-3 small">
+          <a href="{{ url_for('pages.home') }}"        class="text-muted text-decoration-none">Home</a>
+          <a href="{{ url_for('pages.dashboard') }}"   class="text-muted text-decoration-none">Dashboard</a>
+          <a href="{{ url_for('pages.chat') }}"        class="text-muted text-decoration-none">AI Coach</a>
+          <a href="{{ url_for('pages.about') }}"       class="text-muted text-decoration-none">About</a>
+        </div>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <p class="text-muted small mb-0">
+          Powered by <strong>IBM Granite</strong> on watsonx.ai &nbsp;|&nbsp;
+          &copy; {{ today[:4] }} Fitness Buddy
+        </p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── Scripts ────────────────────────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+<script>
+  AOS.init({ duration: 600, once: true });
+
+  // Dark mode toggle
+  const toggle = document.getElementById("darkModeToggle");
+  const icon   = document.getElementById("darkIcon");
+  const saved  = localStorage.getItem("fb-theme") || "light";
+  document.documentElement.setAttribute("data-bs-theme", saved);
+  icon.className = saved === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+
+  toggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-bs-theme");
+    const next    = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-bs-theme", next);
+    localStorage.setItem("fb-theme", next);
+    icon.className = next === "dark" ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+  });
+</script>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Indian Meal Planner{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <div class="text-center mb-5" data-aos="fade-up">
+        <span class="badge fb-badge-ai mb-2"><i class="bi bi-stars me-1"></i>AI-Powered</span>
+        <h2 class="fw-bold">Indian Meal Planner</h2>
+        <p class="text-muted">Get a personalised daily Indian meal plan with authentic recipes, calories, and macros.</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Form -->
+        <div class="col-lg-5" data-aos="fade-right">
+          <div class="fb-glass-card p-4">
+            <h6 class="fw-bold mb-4"><i class="bi bi-sliders me-2 text-success"></i>Customise Your Meal Plan</h6>
+            <form id="mealForm">
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Dietary Preference</label>
+                <select class="form-select fb-input" name="dietary_preference">
+                  <option value="vegetarian" {% if profile.dietary_preference=='vegetarian' %}selected{% endif %}>Vegetarian 🥗</option>
+                  <option value="non-vegetarian" {% if profile.dietary_preference=='non-vegetarian' %}selected{% endif %}>Non-Vegetarian 🍗</option>
+                  <option value="vegan">Vegan 🌱</option>
+                  <option value="eggetarian">Eggetarian 🥚</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Indian Cuisine Style</label>
+                <select class="form-select fb-input" name="cuisine_style">
+                  <option value="mixed">Mixed Indian</option>
+                  <option value="North Indian">North Indian</option>
+                  <option value="South Indian">South Indian</option>
+                  <option value="Bengali">Bengali</option>
+                  <option value="Gujarati">Gujarati</option>
+                  <option value="Punjabi">Punjabi</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Maharashtrian">Maharashtrian</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Fitness Goal</label>
+                <select class="form-select fb-input" name="fitness_goal">
+                  <option value="weight_loss" {% if profile.fitness_goal=='weight_loss' %}selected{% endif %}>Weight Loss</option>
+                  <option value="muscle_building" {% if profile.fitness_goal=='muscle_building' %}selected{% endif %}>Muscle Building</option>
+                  <option value="weight_gain" {% if profile.fitness_goal=='weight_gain' %}selected{% endif %}>Weight Gain</option>
+                  <option value="maintenance" {% if profile.fitness_goal=='maintenance' %}selected{% endif %}>Maintenance</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Daily Calorie Target (kcal)</label>
+                <input type="number" class="form-control fb-input" name="tdee"
+                       value="{{ profile.tdee or 2000 }}" min="1000" max="5000">
+                <div class="form-text">Your TDEE: <strong>{{ profile.tdee or '–' }}</strong> kcal</div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Number of Meals</label>
+                <select class="form-select fb-input" name="meal_count">
+                  <option value="3">3 Meals</option>
+                  <option value="4">4 Meals</option>
+                  <option value="5" selected>5 Meals (with snacks)</option>
+                  <option value="6">6 Meals (bodybuilding)</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold small">Allergies / Restrictions</label>
+                <input type="text" class="form-control fb-input" name="allergies"
+                       value="{{ profile.allergies or '' }}" placeholder="e.g. peanuts, gluten">
+              </div>
+              <button type="submit" class="btn fb-btn-primary w-100" id="generateMealBtn">
+                <span class="spinner-border spinner-border-sm me-2 d-none" id="mealSpinner"></span>
+                <i class="bi bi-cup-hot-fill me-2" id="mealBtnIcon"></i>Generate My Meal Plan
+              </button>
+            </form>
+          </div>
+
+          <!-- Nutrition Info Card -->
+          {% if profile.tdee %}
+          <div class="fb-glass-card p-4 mt-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart me-2 text-success"></i>Your Nutrition Targets</h6>
+            <div class="row g-2">
+              <div class="col-6">
+                <div class="fb-nutrition-pill">
+                  <span class="text-muted small">Calories</span>
+                  <span class="fw-bold">{{ profile.tdee }}</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="fb-nutrition-pill">
+                  <span class="text-muted small">Protein</span>
+                  <span class="fw-bold">{{ (profile.weight_kg * 1.6) | int }}g</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="fb-nutrition-pill">
+                  <span class="text-muted small">Carbs</span>
+                  <span class="fw-bold">{{ (profile.tdee * 0.5 / 4) | int }}g</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="fb-nutrition-pill">
+                  <span class="text-muted small">Fat</span>
+                  <span class="fw-bold">{{ (profile.tdee * 0.25 / 9) | int }}g</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Result -->
+        <div class="col-lg-7" data-aos="fade-left">
+          <div class="fb-glass-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold mb-0"><i class="bi bi-calendar-day me-2 text-success"></i>Your Daily Meal Plan</h6>
+              {% if saved_plan %}
+              <span class="badge bg-success">Saved</span>
+              {% endif %}
+            </div>
+            <div id="mealResult" class="fb-ai-result">
+              {% if saved_plan %}
+                <div class="fb-plan-text">{{ saved_plan | replace('\n','<br>') | safe }}</div>
+              {% else %}
+              <div class="text-center text-muted py-5">
+                <i class="bi bi-cup-hot" style="font-size:3rem;opacity:.4;"></i>
+                <p class="mt-3">Your personalised Indian meal plan will appear here.<br>
+                Fill in your preferences and click <strong>Generate</strong>.</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById("mealForm")?.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const spinner = document.getElementById("mealSpinner");
+  const icon    = document.getElementById("mealBtnIcon");
+  const btn     = document.getElementById("generateMealBtn");
+  const result  = document.getElementById("mealResult");
+
+  const data = Object.fromEntries(new FormData(this).entries());
+  btn.disabled = true;
+  spinner.classList.remove("d-none");
+  icon.classList.add("d-none");
+  result.innerHTML = `<div class="text-center py-5"><div class="fb-ai-loading"><span class="spinner-border text-success me-3"></span>Creating your personalised Indian meal plan with IBM Granite AI…</div></div>`;
+
+  try {
+    const res  = await fetch("/api/meal-plan", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (json.status === "success") {
+      result.innerHTML = `<div class="fb-plan-text animate__animated animate__fadeIn">${json.plan.replace(/\n/g,"<br>")}</div>`;
+    } else {
+      result.innerHTML = `<div class="alert alert-danger">${json.message}</div>`;
+    }
+  } catch(err) {
+    result.innerHTML = `<div class="alert alert-danger">Network error. Please try again.</div>`;
+  } finally {
+    btn.disabled = false;
+    spinner.classList.add("d-none");
+    icon.classList.remove("d-none");
+  }
+});
+</script>
+{% endblock %}
