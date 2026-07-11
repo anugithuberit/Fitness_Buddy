@@ -246,6 +246,33 @@ AGENT_INSTRUCTIONS = {
     # ... see full file for all options
 }
 ```
+# 🚀 Live Demo
+
+The Fitness Buddy application is deployed and accessible online.
+
+🌐 **Live Application:**  
+https://fitness-buddy-6iqq.onrender.com/
+
+Or click the link below:
+
+👉 https://fitness-buddy-6iqq.onrender.com/
+
+---
+
+## GitHub Repository
+
+https://github.com/anugithuberit/Fitness_Buddy
+
+---
+
+## Tech Stack
+
+- Python Flask
+- IBM watsonx.ai
+- IBM Granite Foundation Model
+- Bootstrap 5
+- HTML5, CSS3, JavaScript
+- Render (Deployment)
 
 ---
 
